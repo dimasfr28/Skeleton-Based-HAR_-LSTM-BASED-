@@ -1,0 +1,20 @@
+Model terbaik: FINAL_LSTM seed=2
+Evaluasi level sequence pada TEST set (n=354 sequence, 12 video)
+
+              precision    recall  f1-score   support
+
+sitting_down     0.8276    0.8889    0.8571        27
+     sitting     0.9630    0.7647    0.8525        34
+    standing     0.8750    0.9211    0.8974        76
+ standing_up     0.8871    0.8333    0.8594        66
+     walking     0.9551    0.9770    0.9659        87
+     falling     0.7812    0.8333    0.8065        30
+falling_down     0.8857    0.9118    0.8986        34
+
+    accuracy                         0.8927       354
+   macro avg     0.8821    0.8757    0.8768       354
+weighted avg     0.8948    0.8927    0.8922       354
+
+ROC-AUC (OvR, macro): 0.9770
+PR-AUC (macro AP)   : 0.9157
+Deteksi jatuh biner (falling+falling_down vs lainnya): recall=0.9062 precision=0.8657

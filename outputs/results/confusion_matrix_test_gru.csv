@@ -1,0 +1,8 @@
+,pred_sitting_down,pred_sitting,pred_standing,pred_standing_up,pred_walking,pred_falling,pred_falling_down
+true_sitting_down,26,0,0,0,0,1,0
+true_sitting,1,33,0,0,0,0,0
+true_standing,2,1,64,9,0,0,0
+true_standing_up,0,0,12,45,0,6,3
+true_walking,0,0,2,0,84,0,1
+true_falling,0,1,0,3,0,25,1
+true_falling_down,1,0,0,0,1,6,26

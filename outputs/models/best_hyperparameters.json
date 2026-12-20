@@ -1,0 +1,20 @@
+{
+  "hyperparameters": {
+    "units": 64,
+    "layers": 1,
+    "dropout": 0.3,
+    "bidirectional": true,
+    "lr": 0.001,
+    "batch": 64,
+    "dense": 64,
+    "cell": "lstm"
+  },
+  "seed": 2,
+  "best_epoch": 7,
+  "training": {
+    "max_epochs": 60,
+    "patience": 10,
+    "min_epochs": 10
+  },
+  "selection_score": "0.5*MacroF1 + 0.5*mean(Recall falling, falling_down) on validation"
+}

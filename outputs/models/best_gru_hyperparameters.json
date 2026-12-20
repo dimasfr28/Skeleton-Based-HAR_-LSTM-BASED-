@@ -1,0 +1,19 @@
+{
+  "hyperparameters": {
+    "units": 64,
+    "layers": 2,
+    "dropout": 0.3,
+    "bidirectional": false,
+    "lr": 0.001,
+    "batch": 64,
+    "dense": 64,
+    "cell": "gru"
+  },
+  "seed": 0,
+  "best_epoch": 6,
+  "training": {
+    "max_epochs": 60,
+    "patience": 10,
+    "min_epochs": 10
+  }
+}

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter, editor, OS
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Rahasia
+.env
+
+# File cadangan dan sementara
+*.bak
+*.tmp
+
+# Data (besar, dan berisi rekaman orang): hanya struktur foldernya yang ikut
+data/*/*
+!data/*/.gitkeep
+!data/dataset/har_dataset_Subjek1-3xlsx.xlsx
+
+# Video di mana pun
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Model pose: hanya yang kecil (default) yang ikut
+model/*.pt
+!model/yolov8n-pose.pt
+
+# Hasil yang bisa dibuat ulang (outputs/models, figures, results tetap ikut)
+outputs/cache/
+outputs/inference/

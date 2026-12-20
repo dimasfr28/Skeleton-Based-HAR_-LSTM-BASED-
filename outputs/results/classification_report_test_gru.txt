@@ -1,0 +1,20 @@
+GRU terbaik: FINAL_GRU seed=0 hp={"units": 64, "layers": 2, "dropout": 0.3, "bidirectional": false, "lr": 0.001, "batch": 64, "dense": 64, "cell": "gru"}
+Evaluasi level sequence pada TEST set (n=354 sequence)
+
+              precision    recall  f1-score   support
+
+sitting_down     0.8667    0.9630    0.9123        27
+     sitting     0.9429    0.9706    0.9565        34
+    standing     0.8205    0.8421    0.8312        76
+ standing_up     0.7895    0.6818    0.7317        66
+     walking     0.9882    0.9655    0.9767        87
+     falling     0.6579    0.8333    0.7353        30
+falling_down     0.8387    0.7647    0.8000        34
+
+    accuracy                         0.8559       354
+   macro avg     0.8435    0.8601    0.8491       354
+weighted avg     0.8592    0.8559    0.8555       354
+
+ROC-AUC (OvR, macro): 0.9701
+PR-AUC (macro AP)   : 0.8800
+Deteksi jatuh biner: recall=0.9062 precision=0.8406

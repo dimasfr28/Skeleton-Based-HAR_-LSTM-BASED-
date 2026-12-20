@@ -1,0 +1,20 @@
+{
+  "class_id_to_name": {
+    "0": "sitting_down",
+    "1": "sitting",
+    "2": "standing",
+    "3": "standing_up",
+    "4": "walking",
+    "5": "falling",
+    "6": "falling_down"
+  },
+  "name_to_class_id": {
+    "sitting_down": 0,
+    "sitting": 1,
+    "standing": 2,
+    "standing_up": 3,
+    "walking": 4,
+    "falling": 5,
+    "falling_down": 6
+  }
+}
