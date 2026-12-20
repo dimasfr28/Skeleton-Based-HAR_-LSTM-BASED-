@@ -568,6 +568,28 @@ def summarize_events(fr):
 # ----------------------------------------------------------------------------
 # 4. Video beranotasi
 # ----------------------------------------------------------------------------
+# warna kartu (BGR) per kelompok kelas
+CARD_COLORS = {
+    "falling": (40, 40, 220), "falling_down": (40, 40, 220),         # merah   : jatuh
+    "sitting_down": (0, 140, 255), "standing_up": (0, 140, 255),     # oranye  : transisi
+    "sitting": (180, 110, 30), "standing": (180, 110, 30),           # biru    : diam
+    "walking": (60, 150, 40),                                        # hijau   : bergerak
+}
+
+
+def _draw_card(frame, label):
+    """Kartu label di pojok kanan atas; ukurannya mengikuti resolusi frame."""
+    import cv2
+    H, W = frame.shape[:2]
+    k = max(min(W, H) / 720.0, 0.5)
+    font, scale, thick = cv2.FONT_HERSHEY_SIMPLEX, 1.1 * k, max(int(round(2 * k)), 1)
+    (tw, th), _ = cv2.getTextSize(label, font, scale, thick)
+    pad, m = int(18 * k), int(12 * k)
+    x0, x1, y0, y1 = W - m - tw - 2 * pad, W - m, m, m + th + 2 * pad
+    cv2.rectangle(frame, (x0, y0), (x1, y1), CARD_COLORS.get(label, (60, 60, 60)), -1)   # abu-abu: lainnya
+    cv2.putText(frame, label, (x0 + pad, y0 + pad + th), font, scale, (255, 255, 255), thick, cv2.LINE_AA)
+
+
 def write_annotated_video(video_path, kp, fr, out_path, target_fps=30.0):
     import cv2
     cap = cv2.VideoCapture(video_path)
@@ -590,16 +612,7 @@ def write_annotated_video(video_path, kp, fr, out_path, target_fps=30.0):
             for k in range(N_KP):
                 if np.isfinite(X[j, k]):
                     cv2.circle(frame, (int(X[j, k]), int(Y[j, k])), 4, (0, 200, 255), -1)
-            lab, cf, fp = fr["pred"].iloc[j], fr["confidence"].iloc[j], fr["fall_prob"].iloc[j]
-            alarm = bool(fr["fall_alarm"].iloc[j])
-            txt = f"{lab}" + (f" ({cf:.2f})" if np.isfinite(cf) else "")
-            cv2.rectangle(frame, (10, 10), (520, 95), (0, 0, 0), -1)
-            cv2.putText(frame, txt, (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (255, 255, 255), 2)
-            if np.isfinite(fp):
-                cv2.putText(frame, f"P(jatuh) = {fp:.2f}", (20, 85), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (200, 200, 200), 2)
-            if alarm:
-                cv2.rectangle(frame, (0, 0), (W - 1, H - 1), (0, 0, 255), 12)
-                cv2.putText(frame, "FALL DETECTED", (W // 2 - 220, 70), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (0, 0, 255), 4)
+            _draw_card(frame, str(fr["pred"].iloc[j]))
             vw.write(frame)
         i += 1
     cap.release(); vw.release()
@@ -743,7 +756,7 @@ class _LatestFrameReader:
         self.ok = False
 
 
-def _draw(frame, xy, conf, res, info, thr):
+def _draw(frame, xy, conf, res, thr):
     import cv2
     if xy is not None:
         for a, b in COCO_EDGES:
@@ -752,16 +765,7 @@ def _draw(frame, xy, conf, res, info, thr):
         for k in range(N_KP):
             if conf[k] >= thr:
                 cv2.circle(frame, tuple(int(v) for v in xy[k]), 4, (0, 200, 255), -1)
-    H, W = frame.shape[:2]
-    cv2.rectangle(frame, (10, 10), (560, 120), (0, 0, 0), -1)
-    txt = f"{res['pred']} ({res['confidence']:.2f})" if res else "mengumpulkan data..."
-    cv2.putText(frame, txt, (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (255, 255, 255), 2)
-    if res:
-        cv2.putText(frame, f"P(jatuh) = {res['fall_prob']:.2f}", (20, 82), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (200, 200, 200), 2)
-    cv2.putText(frame, info, (20, 110), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (160, 160, 160), 1)
-    if res and res["fall_alarm"]:
-        cv2.rectangle(frame, (0, 0), (W - 1, H - 1), (0, 0, 255), 12)
-        cv2.putText(frame, "FALL DETECTED", (W // 2 - 220, 70), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (0, 0, 255), 4)
+    _draw_card(frame, res["pred"] if res else "mengumpulkan data...")
     return frame
 
 
@@ -826,8 +830,7 @@ def run_realtime(source, yolo_path, model, scaler, out_dir, T=50, stride=10, blo
                       "di-resample ke 30 fps, tetapi gerakan cepat bisa kurang akurat. Pakai GPU (--device 0) "
                       "atau --imgsz lebih kecil (mis. 480).")
             if display or save_video:
-                info = f"proses {proc_fps:.1f} fps | label terlambat ~{lag:.1f} s"
-                vis = _draw(frame, p[0] if p else None, p[1] if p else None, res, info, conf_cfg["threshold"])
+                vis = _draw(frame, p[0] if p else None, p[1] if p else None, res, conf_cfg["threshold"])
                 if save_video:
                     if writer is None:
                         Hh, Ww = vis.shape[:2]
